@@ -1,0 +1,53 @@
+---
+title: "UMAP"
+author: "Estuardo"
+date: "2026-02-13"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+```{r librerías y datos, include=FALSE}
+library(umap)
+library(ggplot2)
+
+data <- read.csv("data.csv")
+```
+
+## Separar y normalizar tipos de variables
+```{r Separar y normalizar}
+features <- data[, sapply(data, is.numeric)]
+
+features_scaled <- scale(features)
+```
+
+## Aplicar UMAP
+```{r UMAP}
+umap_config <- umap.defaults
+umap_config$n_neighbors <- 15
+umap_config$min_dist <- 0.1
+umap_config$n_components <- 2
+
+umap_result <- umap(features_scaled, config = umap_config)
+```
+
+## Crear dataset con resultados
+```{r dataset resultados}
+umap_df <- data.frame(
+  UMAP1 = umap_result$layout[, 1],
+  UMAP2 = umap_result$layout[, 2],
+  diagnosis = data$diagnosis
+)
+```
+
+## Visualizar resultados
+```{r Visualización}
+ggplot(umap_df, aes(x = UMAP1, y = UMAP2, color = diagnosis)) +
+  geom_point(size = 2, alpha = 0.7) +
+  theme_minimal() +
+  labs(title = "UMAP - Breast Cancer Wisconsin",
+       x = "UMAP Componente 1",
+       y = "UMAP Componente 2")
+```
+
